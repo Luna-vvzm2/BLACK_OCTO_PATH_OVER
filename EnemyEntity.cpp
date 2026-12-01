@@ -143,7 +143,7 @@ void EnemyEntity::UpdateGravity(float deltaTime)
         Vector2d pos = GetPos();
         Vector2d size = GetSize();
 
-        m_searchRangeGroundY = pos.y + size.y * 0.5;
+        m_searchRangeGroundY = pos.y + size.y * 0.5f;
         m_searchRangeGroundYInitialized = true;
     }
 
