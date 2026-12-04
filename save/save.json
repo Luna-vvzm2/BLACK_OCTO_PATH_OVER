@@ -1,0 +1,100 @@
+{
+    "currentStage": 0,
+    "keyBindings": [
+        [
+            4,
+            0
+        ],
+        [
+            6,
+            1
+        ],
+        [
+            5,
+            2
+        ],
+        [
+            7,
+            3
+        ],
+        [
+            8
+        ],
+        [
+            9
+        ],
+        [
+            10
+        ],
+        [
+            11
+        ],
+        [
+            35
+        ],
+        [
+            12
+        ],
+        [
+            15
+        ],
+        [
+            16
+        ],
+        [
+            12
+        ],
+        [
+            13
+        ],
+        [
+            14
+        ],
+        [
+            19
+        ],
+        [
+            18
+        ],
+        [
+            20
+        ],
+        [
+            17
+        ],
+        [
+            21
+        ],
+        [
+            22
+        ],
+        [
+            12
+        ],
+        [
+            13
+        ]
+    ],
+    "kunaiCount": 3,
+    "newsOwned": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+    ],
+    "nextEventId": 101,
+    "ownJutsu": [
+        true,
+        false,
+        false,
+        false
+    ],
+    "playTime": 0.0,
+    "stageClear": [
+        false,
+        false,
+        false
+    ]
+}

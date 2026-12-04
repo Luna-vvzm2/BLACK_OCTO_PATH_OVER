@@ -100,6 +100,12 @@ public:
 	void CloseNews() { m_newsViewer.Close(); }
 	void SaveCurrentSettings();
 
+	// イベントのセーブ
+	void SaveEvent(int eventId);
+	int GetNextEventId() const { return m_saveData.nextEventId; }
+
+	void SetStartStage(int stageIndex, int spawnIndex = 0);
+
 	int m_bgHandle;
 	int m_bgMtHandle;
 	int m_bgCloudHandle;
@@ -169,6 +175,9 @@ private:
 	std::unique_ptr<EventTexture> m_eventTexture;
 	std::unique_ptr<EventManager> m_eventManager;
 	float m_playTimer{ 0.0f }; //クリアタイムのためのカウンタ変数
+
+	int m_startStageIndex = -1;
+	int m_startSpawnIndex = 0;
 
 	// 追加のスポナー
 	std::unique_ptr<class AddEnemySpawner> m_addEnemySpawner = nullptr;

@@ -24,6 +24,13 @@ struct SaveData
 
     // 入手済みの新聞(新聞ID 1~6 → 添字 0~5)
     std::array<bool, 6> newsOwned{ true, false, false, false, false, false };
+
+    // 次のイベント
+    int nextEventId = 101;
+
+    // 術の獲得状況
+	std::array<bool, 4> ownJutsu{ true, false, false, false }; // 蛸、虎、蛙、鯱
+
     // 操作数
     static constexpr std::size_t ActionCount =
         static_cast<std::size_t>(Action::ACTION_COUNT);

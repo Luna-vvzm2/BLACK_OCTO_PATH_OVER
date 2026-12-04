@@ -202,6 +202,12 @@ bool PlayScene::Init() {
 		}
 	}
 
+	if (m_startStageIndex >= 0 && m_startStageIndex < static_cast<int>(m_mapData.stages.size()))
+	{
+		m_stageIndex = m_startStageIndex;
+		m_saveData.currentStage = m_stageIndex;
+	}
+
 	// 保存されている操作設定を復元
 	Input& input = m_game->GetInput();
 
@@ -252,6 +258,13 @@ bool PlayScene::Init() {
 	m_player = new PlayerEntity(this, m_playerSpawnPoints[0], Vector2d({ 152, 64 }));
 	AddActor(m_player);
 
+	if (m_player)
+	{
+		for (int i = 0; i < static_cast<int>(m_saveData.ownJutsu.size()) && i < 4; ++i)
+		{
+			m_player->SetOwnJutsu(i, m_saveData.ownJutsu[i]);
+		}
+	}
 
 
 	// ゲーム開始時のカメラ位置をプレイヤーに合わせる
@@ -794,6 +807,18 @@ void PlayScene::Update(float deltaTime)
 		m_appliedShakeOffset = Vector2d(0.0f, 0.0f);
 	}
 
+	if (m_requestStageChange && m_fadeState == FadeState::None)
+	{
+		m_requestStageChange = false;
+		if (m_pauseMenu.IsOpen())
+		{
+			m_pauseMenu.Toggle();
+		}
+		m_returnToPauseMenu = false;
+		StartFadeToStage(m_nextStage, m_nextSpawnIndex);
+		return;
+	}
+
 	if (m_fadeState != FadeState::None) {
 		UpdateFade(deltaTime);
 		updateActors(m_UIactors, deltaTime);
@@ -829,12 +854,6 @@ void PlayScene::Update(float deltaTime)
 			StartFadeToPause(true);
 			return;
 		}
-	}
-
-	if (m_requestStageChange)
-	{
-		m_requestStageChange = false;
-		StartFadeToStage(m_nextStage, m_nextSpawnIndex);
 	}
 
 	// 自動セーブ
@@ -2222,6 +2241,11 @@ void PlayScene::AutoSave()
 	if (m_player)
 	{
 		m_saveData.kunaiCount = m_player->GetKunai();
+
+		for (int i = 0; i < 4; ++i)
+		{
+			m_saveData.ownJutsu[i] = m_player->GetOwnJutsu(i);
+		}
 	}
 
 	Input& input = m_game->GetInput();
@@ -2261,4 +2285,16 @@ void PlayScene::ShowNews(int id)
 void PlayScene::SaveCurrentSettings()
 {
 	AutoSave();
+}
+
+void PlayScene::SaveEvent(int eventId)
+{
+	m_saveData.nextEventId = eventId + 1;
+	AutoSave();
+}
+
+void PlayScene::SetStartStage(int stageIndex, int spawnIndex)
+{
+	m_startStageIndex = stageIndex;
+	m_startSpawnIndex = spawnIndex;
 }

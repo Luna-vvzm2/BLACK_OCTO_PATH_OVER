@@ -191,6 +191,14 @@ public:
         }
     }
 
+    void SetOwnJutsu(int idx, bool owned)
+    {
+        if (idx >= 0 && idx < 4)
+        {
+            m_ownJutsu[idx] = owned;
+        }
+    }
+
     // ”Ep‚ÌÅ‘åƒN[ƒ‹ƒ^ƒCƒ€‚ðŽæ“¾‚·‚é
     float GetJutsuMaxInterval(int idx) const
     {

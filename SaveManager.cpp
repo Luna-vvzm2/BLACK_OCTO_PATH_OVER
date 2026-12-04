@@ -17,6 +17,8 @@ bool SaveManager::Save(const SaveData& data)
     saveData["playTime"] = data.playTime;
     saveData["kunaiCount"] = data.kunaiCount;
     saveData["newsOwned"] = data.newsOwned;
+    saveData["nextEventId"] = data.nextEventId;
+    saveData["ownJutsu"] = data.ownJutsu;
 
     // ƒL[İ’è‚ğ•Û‘¶
     saveData["keyBindings"] = data.keyBindings;
@@ -49,6 +51,20 @@ bool SaveManager::Load(SaveData& data)
     data.currentStage = saveData.value("currentStage", 0);
     data.playTime = saveData.value("playTime", 0.0f);
     data.kunaiCount = saveData.value("kunaiCount", 10);
+    data.nextEventId = saveData.value("nextEventId", 101);
+     
+    if (saveData.contains("ownJutsu") &&
+        saveData["ownJutsu"].is_array())
+    {
+        for (size_t i = 0; i < data.ownJutsu.size(); ++i)
+        {
+            if (i < saveData["ownJutsu"].size())
+            {
+                data.ownJutsu[i] =
+                    saveData["ownJutsu"][i].get<bool>();
+            }
+        }
+	}
 
     if (saveData.contains("stageClear") &&
         saveData["stageClear"].is_array())

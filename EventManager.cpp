@@ -1537,17 +1537,12 @@ void EventTrigger::Update(float deltaTime)
 {
 	if (m_isTriggered) return;
 
+	PlayScene* playScene = dynamic_cast<PlayScene*>(m_scene);
+	if (playScene == nullptr) return;
 
-	PlayerEntity* player = nullptr;
+	PlayerEntity* player = playScene->GetPlayer();
 	for (auto actor : m_scene->GetActors())
-	{
-		if (actor->GetType() == ActorType::Player)
-		{
-			player = static_cast<PlayerEntity*>(actor);
-			break;
-		}
-	}
-	if (!player) return;
+	if (player == nullptr) return;
 	
 
 	Vector2d playerPos = player->GetComponent<TransformComponent>()->GetPosition();
@@ -1559,7 +1554,7 @@ void EventTrigger::Update(float deltaTime)
 
 		if (m_eventManager)
 		{
-			if (m_eventManager->IsEventTriggered(m_eventId))
+			if (m_eventId < playScene->GetNextEventId())
 			{
 				SetState(Actor::State::Dead);
 				return;
@@ -1610,6 +1605,7 @@ void EventTrigger::Update(float deltaTime)
 			m_eventManager->SetTriggerPosition(adjustedPos);
 
 			std::string filePath = "assets/events/event_" + std::to_string(m_eventId) + ".csv";
+			playScene->SaveEvent(m_eventId);
 			m_eventManager->LoadEventTimeLine(filePath, adjustedPos);
 		}
 
