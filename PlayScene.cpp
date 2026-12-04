@@ -85,6 +85,10 @@ PlayScene::PlayScene(Game* game)
 	m_comboCount(0),
 	m_currentStage(1),
 	m_bgHandle(-1),
+	m_bgMtHandle(-1),
+	m_bgCloudHandle(-1),
+	m_bgGroundHandle(-1),
+	m_bgObjHandle(-1),
 	m_fgHandle(-1),
 	m_eventTexture(std::make_unique<EventTexture>()),
 	m_eventManager(std::make_unique<EventManager>(this, m_eventTexture.get())), //イベントのため変更
@@ -303,9 +307,6 @@ bool PlayScene::Init() {
 			}
 		};
 	}
-
-	BackGroundUI* back = new BackGroundUI(this, "assets/images/uies/bg1.png");
-	AddBackActor(back);
 
 	EffectActor::LoadEffects();
 
@@ -598,11 +599,6 @@ bool PlayScene::StageInit(int stageNo) {
 		} // for x
 	} // for y
 
-
-	BackGroundUI* back = new BackGroundUI(this, "assets/images/uies/bg.png");
-	AddBackActor(back);
-
-
 	float halfTile = m_mapData.tileSize * 0.5f;
 	m_camera.SetTileHalfSize(Vector2d(halfTile, halfTile));
 
@@ -612,12 +608,20 @@ bool PlayScene::StageInit(int stageNo) {
 	m_camera.SetBounds(Vector2d(0, 0), Vector2d(mapW, mapH));
 
 	const char* bgPath = nullptr;
+	const char* bgMtPath = nullptr;
+	const char* bgCloudPath = nullptr;
+	const char* bgGroundPath = nullptr;
+	const char* bgObjPath = nullptr;
 	const char* fgPath = nullptr;
 
 	switch (m_stageIndex)
 	{
 	case 0:
-		bgPath = "assets/images/uies/bg1.png";
+		bgPath = "assets/images/uies/Sky.png";
+		bgMtPath = "assets/images/uies/Mountain.png";
+		bgCloudPath = "assets/images/uies/Cloud.png";
+		bgGroundPath = "assets/images/uies/Ground.png";
+		bgObjPath = "assets/images/uies/Object.png";
 		fgPath = "assets/images/uies/fg1.png";
 		break;
 
@@ -635,6 +639,26 @@ bool PlayScene::StageInit(int stageNo) {
 	if (m_bgHandle == -1 && bgPath != nullptr)
 	{
 		m_bgHandle = SpriteComponent::LoadCachedTexture(bgPath);
+	}
+
+	if (m_bgMtHandle == -1 && bgMtPath != nullptr)
+	{
+		m_bgMtHandle = SpriteComponent::LoadCachedTexture(bgMtPath);
+	}
+
+	if (m_bgCloudHandle == -1 && bgCloudPath != nullptr)
+	{
+		m_bgCloudHandle = SpriteComponent::LoadCachedTexture(bgCloudPath);
+	}
+
+	if (m_bgGroundHandle == -1 && bgGroundPath != nullptr)
+	{
+		m_bgGroundHandle = SpriteComponent::LoadCachedTexture(bgGroundPath);
+	}
+
+	if (m_bgObjHandle == -1 && bgObjPath != nullptr)
+	{
+		m_bgObjHandle = SpriteComponent::LoadCachedTexture(bgObjPath);
 	}
 
 	if (m_fgHandle == -1 && fgPath != nullptr)
@@ -976,6 +1000,19 @@ void PlayScene::Update(float deltaTime)
 			}
 		}
 	}
+
+	// ステージ１　雲アニメーション用
+	constexpr float CLOUD_SCROLL_SPEED = 20.0f;
+	constexpr float CLOUD_IMAGE_WIDTH = 6440.0f;
+	constexpr float CLOUD_SCALE = 1.71f;
+	constexpr float CLOUD_LOOP_TIME =
+		(CLOUD_IMAGE_WIDTH * CLOUD_SCALE) / CLOUD_SCROLL_SPEED;
+
+	m_cloudTimer += deltaTime;
+	if (m_cloudTimer >= CLOUD_LOOP_TIME)
+	{
+		m_cloudTimer -= CLOUD_LOOP_TIME;
+	}
 }
 
 void PlayScene::Draw()
@@ -1025,21 +1062,93 @@ void PlayScene::Draw()
 	switch (m_stageIndex)
 	{
 	case 0:
+		// 空
 		renderer->DrawSpriteEx(
 			Vector2d(
-				-350.0f + (cam.x * 0.5f),
+				-650.0f + (cam.x * 0.9f),
 				m_mapData.stages[m_stageIndex].height *
-				m_mapData.tileSize - 1100.0f
-			),
-			1.71f,
-			1.71f,
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
 			0.0f,
 			m_bgHandle,
 			true,
 			Vector2d(0, 0),
 			255,
-			false,
-			false,
+			false, false,
+			true
+		);
+		// 山
+		renderer->DrawSpriteEx(
+			Vector2d(
+				-450.0f + (cam.x * 0.7f),
+				m_mapData.stages[m_stageIndex].height *
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
+			0.0f,
+			m_bgMtHandle,
+			true,
+			Vector2d(0, 0),
+			255,
+			false, false,
+			true
+		);
+		// 雲
+		renderer->DrawSpriteEx(
+			Vector2d(
+				-350.0f + (cam.x * 0.7f) + m_cloudTimer * 20.0f,
+				m_mapData.stages[m_stageIndex].height *
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
+			0.0f,
+			m_bgCloudHandle,
+			true,
+			Vector2d(0, 0),
+			255,
+			false, false,
+			true
+		);
+		renderer->DrawSpriteEx(
+			Vector2d(
+				-11370.0f + (cam.x * 0.7f) + m_cloudTimer * 20.0f,
+				m_mapData.stages[m_stageIndex].height *
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
+			0.0f,
+			m_bgCloudHandle,
+			true,
+			Vector2d(0, 0),
+			255,
+			false, false,
+			true
+		);
+		// 地面
+		renderer->DrawSpriteEx(
+			Vector2d(
+				-330.0f + (cam.x * 0.5f),
+				m_mapData.stages[m_stageIndex].height *
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
+			0.0f,
+			m_bgGroundHandle,
+			true,
+			Vector2d(0, 0),
+			255,
+			false, false,
+			true
+		);
+		// 家
+		renderer->DrawSpriteEx(
+			Vector2d(
+				-330.0f + (cam.x * 0.5f),
+				m_mapData.stages[m_stageIndex].height *
+				m_mapData.tileSize - 1100.0f ),
+			1.71f, 1.71f,
+			0.0f,
+			m_bgObjHandle,
+			true,
+			Vector2d(0, 0),
+			255,
+			false, false,
 			true
 		);
 		break;
@@ -1757,15 +1866,12 @@ void PlayScene::UpdateFade(float deltaTime)
 		{
 			// 現在のステージ背景を解放
 			// Background handles belong to the shared cache, retained until Game::End.
-			if (m_bgHandle != -1)
-			{
-				m_bgHandle = -1;
-			}
-
-			if (m_fgHandle != -1)
-			{
-				m_fgHandle = -1;
-			}
+			m_bgHandle = -1;
+			m_bgMtHandle = -1;
+			m_bgCloudHandle = -1;
+			m_bgGroundHandle = -1;
+			m_bgObjHandle = -1;
+			m_fgHandle = -1;
 
 			// ロード開始
 			StartStageLoading(m_pendingStageIndex);
@@ -1831,35 +1937,36 @@ void PlayScene::StartStageLoading(int stageIndex)
 		return;
 	}
 
-	TextureLoadTask bgTask;
-	bgTask.type = TextureLoadTask::Type::Graph;
-
-	TextureLoadTask fgTask;
-	fgTask.type = TextureLoadTask::Type::Graph;
+	auto addGraphTask = [&](const char* path, TextureSlot slot)
+		{
+			TextureLoadTask task;
+			task.type = TextureLoadTask::Type::Graph;
+			task.slot = slot;
+			task.path = path;
+			m_loadingTasks.push_back(task);
+		};
 
 	switch (stageIndex)
 	{
 	case 0:
-		bgTask.path = "assets/images/uies/bg1.png";
-		fgTask.path = "assets/images/uies/fg1.png";
+		addGraphTask("assets/images/uies/Sky.png", TextureSlot::Background);
+		addGraphTask("assets/images/uies/Mountain.png", TextureSlot::Mountain);
+		addGraphTask("assets/images/uies/Cloud.png", TextureSlot::Cloud);
+		addGraphTask("assets/images/uies/Ground.png", TextureSlot::Ground);
+		addGraphTask("assets/images/uies/Object.png", TextureSlot::Object);
+		addGraphTask("assets/images/uies/fg1.png", TextureSlot::Foreground);
 		break;
 
 	case 1:
-		bgTask.path = "assets/images/uies/bg2.png";
-		fgTask.path = "assets/images/uies/fg2.png";
+		addGraphTask("assets/images/uies/bg2.png", TextureSlot::Background);
+		addGraphTask("assets/images/uies/fg2.png", TextureSlot::Foreground);
 		break;
 
 	case 2:
-		bgTask.path = "assets/images/uies/bg3.png";
-		fgTask.path = "assets/images/uies/fg3.png";
-		break;
-
-	default:
+		addGraphTask("assets/images/uies/bg3.png", TextureSlot::Background);
+		addGraphTask("assets/images/uies/fg3.png", TextureSlot::Foreground);
 		break;
 	}
-
-	m_loadingTasks.push_back(bgTask);
-	m_loadingTasks.push_back(fgTask);
 
 	// このステージに存在する敵種類を調べる
 	const StageData& stage = m_mapData.stages[stageIndex];
@@ -1938,16 +2045,17 @@ bool PlayScene::UpdateStageLoading()
 
 			success = false;
 		}
-		else if (
-			task.path == "assets/images/uies/bg1.png" ||
-			task.path == "assets/images/uies/bg2.png" ||
-			task.path == "assets/images/uies/bg3.png")
-		{
-			m_bgHandle = handle;
-		}
 		else
 		{
-			m_fgHandle = handle;
+			switch (task.slot)
+			{
+			case TextureSlot::Background: m_bgHandle = handle; break;
+			case TextureSlot::Mountain:   m_bgMtHandle = handle; break;
+			case TextureSlot::Cloud:      m_bgCloudHandle = handle; break;
+			case TextureSlot::Ground:     m_bgGroundHandle = handle; break;
+			case TextureSlot::Object:     m_bgObjHandle = handle; break;
+			case TextureSlot::Foreground: m_fgHandle = handle; break;
+			}
 		}
 	}
 

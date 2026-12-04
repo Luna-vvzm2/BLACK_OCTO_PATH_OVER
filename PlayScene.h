@@ -101,6 +101,10 @@ public:
 	void SaveCurrentSettings();
 
 	int m_bgHandle;
+	int m_bgMtHandle;
+	int m_bgCloudHandle;
+	int m_bgGroundHandle;
+	int m_bgObjHandle;
 	int m_fgHandle;
 
 	void SpawnSmoke(const Vector2d& position, const Vector2d& size);
@@ -214,16 +218,22 @@ private:
 	void DrawFadeOverlay();
 
 	// ====== リソースロード ======
+	enum class TextureSlot
+	{
+		Background,
+		Mountain,
+		Cloud,
+		Ground,
+		Object,
+		Foreground
+	};
+
 	struct TextureLoadTask
 	{
-		enum class Type
-		{
-			Graph,
-			Enemy
-		};
+		enum class Type { Graph, Enemy };
 
 		Type type = Type::Graph;
-
+		TextureSlot slot = TextureSlot::Background;
 		std::string path;
 		int enemyObjectId = 0;
 	};
@@ -245,4 +255,7 @@ private:
 	bool IsCoveredBySmoke(const EnemyEntity* enemy, const SmokeActor* excludedSmoke) const;
 
 	NewsViewer m_newsViewer;
+
+	// アニメーション用タイマー
+	float m_cloudTimer = 0.0f;
 };
