@@ -131,8 +131,6 @@ private:
 	int m_actorLY{ 0 };
 	int m_actorRY{ 0 };
 
-	Vector2d m_actorSize{ 480.0f, 510.0f };
-
 	Vector2d m_boxPos{ 280.0f, 510.0f };
 	Vector2d m_boxSize{ 720.0f, 160.0f };
 

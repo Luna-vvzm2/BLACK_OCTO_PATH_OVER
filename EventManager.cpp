@@ -333,8 +333,8 @@ void TalkEvent::Init()
 		ShowText();
 	}
 
-	m_actorLY = static_cast<int>(m_boxPos.y + m_boxSize.y) - static_cast<int>(m_actorSize.y) + 50;
-	m_actorRY = static_cast<int>(m_boxPos.y + m_boxSize.y) - static_cast<int>(m_actorSize.y) + 50;
+	m_actorLY = static_cast<int>(m_boxPos.y + m_boxSize.y) - 460;
+	m_actorRY = static_cast<int>(m_boxPos.y + m_boxSize.y) - 460;
 }
 
 void TalkEvent::Update(float deltaTime)
@@ -348,7 +348,7 @@ void TalkEvent::Update(float deltaTime)
 		{
 			if (m_talkerPosition == ActorPosition::Left)
 			{
-				const int targetMinY = static_cast<int>(m_boxPos.y + m_boxSize.y) - static_cast<int>(m_actorSize.y) + 30;
+				const int targetMinY = static_cast<int>(m_boxPos.y + m_boxSize.y) - 480;
 				const int speed = 1;
 
 				if (m_talkStep == 0)
@@ -381,7 +381,7 @@ void TalkEvent::Update(float deltaTime)
 
 			if (m_talkerPosition == ActorPosition::Right)
 			{
-				const int targetMinY = static_cast<int>(m_boxPos.y + m_boxSize.y) - static_cast<int>(m_actorSize.y) + 30;
+				const int targetMinY = static_cast<int>(m_boxPos.y + m_boxSize.y) - 480;
 				const int speed = 1;
 
 				if (m_talkStep == 0)
@@ -545,7 +545,7 @@ void TalkEvent::Draw()
 				}
 				int actorX = static_cast<int>(m_boxPos.x) - 220;
 
-				DrawExtendGraph(actorX, m_actorLY + 50, actorX + static_cast<int>(m_actorSize.x), m_actorLY + static_cast<int>(m_actorSize.y) + 50, m_actorLTextureId, TRUE);
+				DrawGraph(actorX, m_actorLY + 50,  m_actorLTextureId, TRUE);
 				SetDrawBright(255, 255, 255);
 			}
 
@@ -554,9 +554,9 @@ void TalkEvent::Draw()
 				{
 					SetDrawBright(100, 100, 100);
 				}
-				int actorX = static_cast<int>(m_boxPos.x + m_boxSize.x) - static_cast<int>(m_actorSize.x) + 280;
+				int actorX = static_cast<int>(m_boxPos.x + m_boxSize.x) - 200;
 
-				DrawExtendGraph(actorX, m_actorRY + 50, actorX + static_cast<int>(m_actorSize.x), m_actorRY + static_cast<int>(m_actorSize.y) + 50, m_actorRTextureId, TRUE);
+				DrawGraph(actorX, m_actorRY + 50, m_actorRTextureId, TRUE);
 			}
 
 		}
@@ -566,7 +566,7 @@ void TalkEvent::Draw()
 		if (m_textBoxTextureId != -1)
 		{
 			SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255);
-			DrawExtendGraph(static_cast<int>(m_boxPos.x), static_cast<int>(m_boxPos.y), static_cast<int>(m_boxPos.x + m_boxSize.x), static_cast<int>(m_boxPos.y + m_boxSize.y), m_textBoxTextureId, TRUE);
+			DrawGraph(static_cast<int>(m_boxPos.x), static_cast<int>(m_boxPos.y), m_textBoxTextureId, TRUE);
 			SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 		}
 
@@ -933,7 +933,7 @@ void BattleEvent::Update(float deltaTime)
 			float otherCamPosX = areaCenterX;
 			bool hasOtherActorOut = false;
 
-			for (Actor* enemy : m_actors)
+			for (auto* enemy : m_actors)
 			{
 				if (!enemy || enemy->GetState() == Actor::State::Dead) continue;
 
@@ -968,7 +968,7 @@ void BattleEvent::Update(float deltaTime)
 			bool isPlayerOut = false;
 			float playerCamPosX = areaCenterX;
 
-			for (Actor* actor : m_scene->GetActors())
+			for (auto* actor : playScene->GetActors())
 			{
 				if (!actor || actor->GetType() != ActorType::Player) continue;
 
@@ -1020,58 +1020,58 @@ void BattleEvent::Update(float deltaTime)
 			}
 
 			camera.SetCenter({ camPosX, camera.GetCenter().y });
-		}
 
-		// ƒCƒxƒ“ƒg“à‚Ì“G‚ð•Â‚¶ž‚ß‚éˆ—
-		auto clampInside = [this](Actor* actor)
-			{
-				if (!actor || actor->GetState() == Actor::State::Dead) return;
-
-				auto transform = actor->GetComponent<TransformComponent>();
-				if (!transform) return;
-
-				Vector2d pos = transform->GetPosition();
-
-				if (pos.x < m_areaXMin) pos.x = m_areaXMin;
-				if (pos.x > m_areaXMax) pos.x = m_areaXMax;
-
-				transform->SetPosition(pos);
-			};
-
-		for (auto enemy : m_actors)
-		{
-			clampInside(enemy);
-		}
-
-		// ƒGƒŠƒAŠO•”‚Ì“G‚ðN“ü‚³‚¹‚È‚¢ˆ—
-		float areaCenter = (m_areaXMin + m_areaXMax) * 0.5f;
-
-		for (auto actor : m_scene->GetActors())
-		{
-			if (actor->GetType() == ActorType::Enemy && actor->GetState() != Actor::State::Dead)
-			{
-				if (std::find(m_actors.begin(), m_actors.end(), actor) != m_actors.end())
+			// ƒCƒxƒ“ƒg“à‚Ì“G‚ð•Â‚¶ž‚ß‚éˆ—
+			auto clampInside = [this](Actor* actor)
 				{
-					continue;
-				}
+					if (!actor || actor->GetState() == Actor::State::Dead) return;
 
-				auto transform = actor->GetComponent<TransformComponent>();
-				if (!transform) continue;
+					auto transform = actor->GetComponent<TransformComponent>();
+					if (!transform) return;
 
-				Vector2d pos = transform->GetPosition();
+					Vector2d pos = transform->GetPosition();
 
-				if (pos.x >= m_areaXMin && pos.x <= m_areaXMax)
-				{
-					if (pos.x < areaCenter)
-					{
-						pos.x = m_areaXMin - 1.0f;
-					}
-					else
-					{
-						pos.x = m_areaXMax + 1.0f;
-					}
+					if (pos.x < m_areaXMin) pos.x = m_areaXMin;
+					if (pos.x > m_areaXMax) pos.x = m_areaXMax;
 
 					transform->SetPosition(pos);
+				};
+
+			for (auto enemy : m_actors)
+			{
+				clampInside(enemy);
+			}
+
+			// ƒGƒŠƒAŠO•”‚Ì“G‚ðN“ü‚³‚¹‚È‚¢ˆ—
+			float areaCenter = (m_areaXMin + m_areaXMax) * 0.5f;
+
+			for (auto actor : playScene->GetActors())
+			{
+				if (actor->GetType() == ActorType::Enemy && actor->GetState() != Actor::State::Dead)
+				{
+					if (std::find(m_actors.begin(), m_actors.end(), actor) != m_actors.end())
+					{
+						continue;
+					}
+
+					auto transform = actor->GetComponent<TransformComponent>();
+					if (!transform) continue;
+
+					Vector2d pos = transform->GetPosition();
+
+					if (pos.x >= m_areaXMin && pos.x <= m_areaXMax)
+					{
+						if (pos.x < areaCenter)
+						{
+							pos.x = m_areaXMin - 1.0f;
+						}
+						else
+						{
+							pos.x = m_areaXMax + 1.0f;
+						}
+
+						transform->SetPosition(pos);
+					}
 				}
 			}
 		}
