@@ -715,8 +715,14 @@ void PlayScene::ChangeStage(int index, int spawnIndex)
 		spawnIndex >= 0 &&
 		spawnIndex < static_cast<int>(m_playerSpawnPoints.size()))
 	{
-		m_player->SetPosition(m_playerSpawnPoints[spawnIndex]);
-		m_respawnPos = m_playerSpawnPoints[spawnIndex];
+		Vector2d spawnPos = m_playerSpawnPoints[spawnIndex];
+		// マップ3から2への戻り位置だけ、1マス上へ移す（番号は維持）。
+		if (previousStage == 2 && index == 1 && spawnIndex == 3)
+		{
+			spawnPos.y -= static_cast<float>(m_mapData.tileSize);
+		}
+		m_player->SetPosition(spawnPos);
+		m_respawnPos = spawnPos;
 
 		Vector2d playerPos = m_player->GetPos();
 
