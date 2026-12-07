@@ -279,7 +279,7 @@ void SpiritEnemyEntity::Update(float deltaTime)
     {
         PlayerEntity* player = playScene->GetPlayer();
 
-        if (player != nullptr && !player->IsDead())
+        if (player != nullptr && !player->IsDead() && !player->GetIsHide() && m_state != Idle)
         {
             float distanceX = player->GetPos().x - GetPos().x;
 
@@ -335,16 +335,11 @@ void SpiritEnemyEntity::UpdateAI()
     Vector2d myPos = GetPos();
     Vector2d playerPos = player->GetPos();
 
-    float distanceX = playerPos.x - myPos.x;
-    if (distanceX > 0.0f)
+    if (m_state != Idle)
     {
-        m_faceRight = true;
+        const float distanceX = playerPos.x - myPos.x;
+        if (distanceX != 0.0f) m_faceRight = distanceX > 0.0f;
     }
-    else if (distanceX < 0.0f)
-    {
-        m_faceRight = false;
-    }
-    float absDistanceX = std::abs(distanceX);
 
     switch (m_state)
     {
@@ -355,11 +350,9 @@ void SpiritEnemyEntity::UpdateAI()
 
         SetVel(Vector2d(0.0f, floatSpeed));
 
-        float distanceY = std::abs(playerPos.y - myPos.y);
-
-        if (absDistanceX <= SEARCH_RANGE_X &&
-            distanceY <= SEARCH_RANGE_Y)
+        if (IsPlayerInFacingSight(playerPos, SEARCH_RANGE_X, SEARCH_RANGE_Y, m_faceRight))
         {
+            m_faceRight = playerPos.x >= myPos.x;
             m_state = Move;
         }
     }
@@ -645,16 +638,7 @@ bool SpiritEnemyEntity::IsPlayerInSearchRange() const
     if (player->GetIsHide()) { return false; }
     if (player->GetIsJutsu(0) && GetChaseFlag() == false) { return false; }
 
-    Vector2d enemyPos = GetPos();
-    Vector2d playerPos = player->GetPos();
-
-    float distanceX =
-        std::abs(playerPos.x - enemyPos.x);
-
-    float distanceY =
-        std::abs(playerPos.y - enemyPos.y);
-    
-    return (distanceX <= m_detectRange && distanceY <= 250.0f);
+    return IsPlayerInFacingSight(player->GetPos(), m_detectRange, 250.0f, m_faceRight);
 }
 
 void SpiritEnemyEntity::TakeDamage(

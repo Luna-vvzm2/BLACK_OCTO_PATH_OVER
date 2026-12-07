@@ -201,9 +201,7 @@ bool KasaTenguEnemyEntity::CanSeePlayer(const PlayerEntity* player) const
 
     if (player->GetIsHide()) { return false; }
 
-    const Vector2d difference = player->GetPos() - GetPos();
-    return std::fabs(difference.x) <=SEARCH_RANGE_X &&
-        std::fabs(difference.y) <= SEARCH_RANGE_Y;
+    return IsPlayerInFacingSight(player->GetPos(), SEARCH_RANGE_X, SEARCH_RANGE_Y, m_faceRight);
 }
 
 void KasaTenguEnemyEntity::ChangeStatus(Status nextStatus)
@@ -471,9 +469,7 @@ bool KasaTenguEnemyEntity::IsPlayerInSearchRange() const
         return false;
     }
 
-    const Vector2d difference = player->GetPos() - GetPos();
-
-    return std::fabs(difference.x) <= KASATENGU_SIGHT_RANGE_X && std::fabs(difference.y) <= KASATENGU_SIGHT_RANGE_Y;
+    return IsPlayerInFacingSight(player->GetPos(), KASATENGU_SIGHT_RANGE_X, KASATENGU_SIGHT_RANGE_Y, m_faceRight);
 
 }
 

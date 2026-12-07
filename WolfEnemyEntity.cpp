@@ -180,9 +180,7 @@ bool WolfEnemyEntity::CanSeePlayer(const PlayerEntity* player) const
 
 	if (player->GetIsHide()) { return false; }
 
-	const Vector2d difference = player->GetPos() - GetPos();
-	return std::fabs(difference.x) <= WOLF_SIGHT_RANGE_X &&
-		std::fabs(difference.y) <= WOLF_SIGHT_RANGE_Y;
+	return IsPlayerInFacingSight(player->GetPos(), WOLF_SIGHT_RANGE_X, WOLF_SIGHT_RANGE_Y, m_faceRight);
 }
 
 void WolfEnemyEntity::ChangeStatus(Status nextStatus)
@@ -442,10 +440,7 @@ bool WolfEnemyEntity::IsPlayerInSearchRange() const
 		return false;
 	}
 
-	const Vector2d difference = player->GetPos() - GetPos();
-
-	return std::fabs(difference.x) <= WOLF_SIGHT_RANGE_X &&
-		std::fabs(difference.y) <= WOLF_SIGHT_RANGE_Y;
+	return IsPlayerInFacingSight(player->GetPos(), WOLF_SIGHT_RANGE_X, WOLF_SIGHT_RANGE_Y, m_faceRight);
 }
 
 std::string WolfEnemyEntity::GetTexturePath() const
