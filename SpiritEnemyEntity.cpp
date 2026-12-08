@@ -156,6 +156,8 @@ bool SpiritEnemyEntity::Init()
 
 void SpiritEnemyEntity::Update(float deltaTime)
 {
+    if (GetState() == Actor::State::Paused) return;
+
     if (m_isDying)
     {
         SetChaseFlag(false);

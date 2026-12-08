@@ -81,6 +81,8 @@ bool EnemyEntity::Init() {
 
 void EnemyEntity::Update(float deltaTime)
 {
+    if (GetState() == Actor::State::Paused) return;
+
     EntityActor::Update(deltaTime);
 
     if (GetState() == Actor::State::Dead)
