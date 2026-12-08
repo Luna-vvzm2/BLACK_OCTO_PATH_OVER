@@ -59,7 +59,8 @@ enum class EventType
 	GetSkill,
 	CutIn,
 	Clear,
-	News
+	News,
+	End
 };
 
 class EventBase
@@ -357,6 +358,30 @@ private:
 
 	bool m_isEnd{ false };
 	void Draw() override;
+};
+
+class EndEvent : public EventBase
+{
+public:
+	EndEvent(Scene* scene, const std::string& filePath, EventManager* eventManager);
+	EndEvent(Scene* scene, const std::vector<std::string>& texts, EventManager* eventManager);
+	~EndEvent() = default; //デストラクタ
+
+	EventType GetType() const override { return EventType::End; };
+
+	void Init() override;
+	void Update(float deltaTime) override;
+	void End() override;
+
+	bool IsEnd() const override { return m_isEnd; }
+
+private:
+	Scene* m_scene{ nullptr };
+	EventManager* m_eventManager{ nullptr };
+
+	bool m_isEnd{ false };
+	int m_eventId{ 101 };
+	void Draw() override {};
 };
 
 class EventTrigger : public BlockActor

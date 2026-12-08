@@ -27,4 +27,5 @@ TALK,洲条,None,R,assets\images\events\stand\kurozumi\surprise.png,assets\images\
 TALK,黒棲,None,L,assets\images\events\stand\kurozumi\normal.png,assets\images\events\stand\sujou\think.png,構いません。時は一刻を争います、早く出発しましょう。<br>場所はどこなんです？
 TALK,洲条,None,R,assets\images\events\stand\kurozumi\normal.png,assets\images\events\stand\sujou\warn.png,ここから南下した港町にある廃工場だ。<br>近隣からはこう呼ばれている――
 TALK,洲条,None,R,assets\images\events\stand\kurozumi\normal.png,assets\images\events\stand\sujou\warn.png,――「ブリキ山の廃工場」、と。
+END,103,,,,,
 CLEAR,,,,,,

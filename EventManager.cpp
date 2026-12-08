@@ -204,6 +204,10 @@ void EventManager::LoadEventTimeLine(const std::string& filePath, const Vector2d
             {
                 m_eventQueue.push_back(std::make_unique<NewspaperEvent>(m_scene, eventTexts));
             }
+			else if (eventType == "END")
+			{
+				m_eventQueue.push_back(std::make_unique<EndEvent>(m_scene, eventTexts, this));
+			}
 			eventTexts.clear();
 		};
 
@@ -218,7 +222,9 @@ void EventManager::LoadEventTimeLine(const std::string& filePath, const Vector2d
 		if (tokens[0] == "type" || tokens[0] == "enemyType") continue;
 
 		const std::string& typeToken = tokens[0];
-		if (typeToken == "TALK" || typeToken == "BATTLE" || typeToken == "CUTIN" || typeToken == "CLEAR" || typeToken == "TUTORIAL" || typeToken == "GETSKILL" || typeToken == "NEWS")
+		if (typeToken == "TALK" || typeToken == "BATTLE" || typeToken == "CUTIN"
+			|| typeToken == "CLEAR" || typeToken == "TUTORIAL" || typeToken == "GETSKILL"
+			|| typeToken == "NEWS" || typeToken == "END")
 		{
 			pushEvent();
 			eventType = typeToken;
@@ -1444,7 +1450,7 @@ void GetSkillEvent::Update(float deltaTime)
 			bool skillType = player->GetCanJutsu(static_cast<int>(m_skillType));
 			if (!skillType)
 			{
-				player->ToggleJutsu(static_cast<int>(m_skillType)); // ÉXÉLÉãÇÃälìæ
+				player->SetOwnJutsu(static_cast<int>(m_skillType), true); // ÉXÉLÉãÇÃälìæ
 				player->AddShadowGaugeMax(); // âeÉQÅ[ÉWÇÃëùâ¡
 			}
 
@@ -1520,6 +1526,68 @@ bool ClearEvent::IsEnd() const
 void ClearEvent::Draw()
 {
 
+}
+
+EndEvent::EndEvent(Scene* scene, const std::string& filePath, EventManager* eventManager)
+	: m_scene(scene)
+	, m_eventManager(eventManager)
+{
+	LoadTexts(filePath);
+}
+
+EndEvent::EndEvent(Scene* scene, const std::vector<std::string>& texts, EventManager* eventManager)
+	: m_scene(scene)
+	, m_eventManager(eventManager)
+{
+	m_texts = texts;
+}
+
+void EndEvent::Init()
+{
+	if (m_eventManager)
+	{
+
+		for (auto actor : m_scene->GetActors())
+		{
+			actor->SetState(Actor::State::Paused);
+		}
+
+		for (const std::string& text : m_texts)
+		{
+			auto tokens = SplitCSV(text);
+
+			if (tokens.size() > 1 && !tokens[1].empty() && tokens[1] != "None")
+			{
+				m_eventId = std::stoi(tokens[1]);
+			}
+		}
+		m_isEnd = false;
+	}
+}
+
+void EndEvent::Update(float deltaTime)
+{
+	if (m_eventManager)
+	{
+		m_isEnd = true;
+	}
+}
+
+void EndEvent::End()
+{
+	for (auto actor : m_scene->GetActors())
+	{
+		actor->SetState(Actor::State::Active);
+	}
+
+	{
+		PlayScene* playScene = dynamic_cast<PlayScene*>(m_scene);
+		if (playScene == nullptr) return;
+
+		playScene->SaveEvent(m_eventId);
+	}
+
+	DeleteTexts();
 }
 
 EventTrigger::EventTrigger(Scene* scene, const Vector2d& pos, const Vector2d& size, int eventId, EventManager* eventManager)
@@ -1605,7 +1673,7 @@ void EventTrigger::Update(float deltaTime)
 			m_eventManager->SetTriggerPosition(adjustedPos);
 
 			std::string filePath = "assets/events/event_" + std::to_string(m_eventId) + ".csv";
-			playScene->SaveEvent(m_eventId);
+			//playScene->SaveEvent(m_eventId);
 			m_eventManager->LoadEventTimeLine(filePath, adjustedPos);
 		}
 
