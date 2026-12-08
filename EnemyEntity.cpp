@@ -456,7 +456,7 @@ bool EnemyEntity::IsPlayerInSearchRange() const
 bool EnemyEntity::IsPlayerInFacingSight(const Vector2d& target, float halfWidth, float halfHeight, bool faceRight) const
 {
     const Vector2d center = GetPos();
-    const float forwardOffset = halfWidth * 0.25f * (faceRight ? 1.0f : -1.0f);
+    const float forwardOffset = halfWidth * 0.75f * (faceRight ? 1.0f : -1.0f);
     return std::abs(target.x - (center.x + forwardOffset)) <= halfWidth &&
         std::abs(target.y - center.y) <= halfHeight;
 }
