@@ -74,7 +74,7 @@ bool EnemyEntity::Init() {
     m_dropTable.clear();
     m_dropTable.push_back({ ItemType::Coin, 0.0f });
     m_dropTable.push_back({ ItemType::Kunai,0.0f });
-    m_dropTable.push_back({ ItemType::Heal,1.15f });
+    m_dropTable.push_back({ ItemType::Heal,0.3f });
     return true;
 
 }
@@ -91,7 +91,13 @@ void EnemyEntity::Update(float deltaTime)
         return;
     }
 
-    UpdateAI();
+    if (!m_chaseFlag) {
+        m_changeDirTimer -= deltaTime;
+        if (m_changeDirTimer <= 0.0f) {
+            m_changeDirTimer += deltaTime * 10;
+            m_dir = !m_dir;
+        }
+    }
 
     if (UseAlertGauge())
     {
@@ -110,6 +116,8 @@ void EnemyEntity::Update(float deltaTime)
             m_attackPowerMultiplier = 1.0f;
         }
     }
+
+    UpdateAI();
 }
 
 
@@ -456,7 +464,7 @@ bool EnemyEntity::IsPlayerInSearchRange() const
 bool EnemyEntity::IsPlayerInFacingSight(const Vector2d& target, float halfWidth, float halfHeight, bool faceRight) const
 {
     const Vector2d center = GetPos();
-    const float forwardOffset = halfWidth * 0.75f * (faceRight ? 1.0f : -1.0f);
+    const float forwardOffset = halfWidth * 0.50f * (faceRight ? 1.0f : -1.0f);
     return std::abs(target.x - (center.x + forwardOffset)) <= halfWidth &&
         std::abs(target.y - center.y) <= halfHeight;
 }
@@ -572,6 +580,7 @@ void EnemyEntity::SetEnemyRank(EnemyRank rank)
 void EnemyEntity::ApplySmoke()
 {
     m_isInSmoke = true;
+    m_chaseFlag = false;
 
     // Œx‰úƒQ[ƒW‚ð–³–h”õó‘Ô‚É‚·‚é
     m_alertGauge->SetGauge(-100.0f);

@@ -498,7 +498,7 @@ void KooniEnemyEntity::OnDead()
 bool KooniEnemyEntity::IsPlayerInSearchRange() const
 {
     PlayerEntity* player = FindPlayer();
-    return CanSeePlayer(player);
+    return CanSeePlayer(player) && !m_isInSmoke;
 }
 
 std::string KooniEnemyEntity::GetTexturePath() const

@@ -201,14 +201,7 @@ bool PlayScene::Init() {
 			m_menu.SetNewsOwned(i, m_saveData.newsOwned[i]);
 		}
 	}
-
-	if (m_startStageIndex >= 0 && m_startStageIndex < static_cast<int>(m_mapData.stages.size()))
-	{
-		m_stageIndex = m_startStageIndex;
-		m_saveData.currentStage = m_stageIndex;
-	}
-
-	// 保存されている操作設定を復元
+	// 保存されている操作設定を復元
 	Input& input = m_game->GetInput();
 
 	for (std::size_t i = 0; i < SaveData::ActionCount; ++i)
@@ -248,27 +241,44 @@ bool PlayScene::Init() {
 		return false;
 	}
 
+	if (m_startStageIndex >= 0 && m_startStageIndex < static_cast<int>(m_mapData.stages.size()))
+	{
+		m_stageIndex = m_startStageIndex;
+		m_saveData.currentStage = m_stageIndex;
+	}
+
 	m_mapData.tileSize = 104;
 
 	StageInit(m_stageIndex);
 
 	PlayStageBgm();
 
-	m_respawnPos = m_playerSpawnPoints[0];
-	m_player = new PlayerEntity(this, m_playerSpawnPoints[0], Vector2d({ 152, 64 }));
+	int initialSpawnIndex = m_startSpawnIndex;
+	if (initialSpawnIndex < 0 ||
+		initialSpawnIndex >= static_cast<int>(m_playerSpawnPoints.size()))
+	{
+		initialSpawnIndex = 0;
+	}
+
+	const Vector2d initialSpawnPosition = m_playerSpawnPoints[initialSpawnIndex];
+	m_respawnPos = initialSpawnPosition;
+	m_player = new PlayerEntity(this, initialSpawnPosition, Vector2d({ 152, 64 }));
 	AddActor(m_player);
 
 	if (m_player)
 	{
-		for (int i = 0; i < static_cast<int>(m_saveData.ownJutsu.size()) && i < 4; ++i)
+		for (int i = 1; i < static_cast<int>(m_saveData.ownJutsu.size()) && i < 4; ++i)
 		{
 			m_player->SetOwnJutsu(i, m_saveData.ownJutsu[i]);
+			if (m_saveData.ownJutsu[i] == true) {
+				m_player->AddShadowGaugeMax();
+			}
 		}
 	}
 
 
 	// ゲーム開始時のカメラ位置をプレイヤーに合わせる
-	Vector2d initialCameraPos = m_playerSpawnPoints[0];
+	Vector2d initialCameraPos = initialSpawnPosition;
 	initialCameraPos.y -= 150.0f;
 	m_camera.SetCenter(initialCameraPos);
 
@@ -719,7 +729,7 @@ void PlayScene::ChangeStage(int index, int spawnIndex)
 		// マップ3から2への戻り位置だけ、1マス上へ移す（番号は維持）。
 		if (previousStage == 2 && index == 1 && spawnIndex == 3)
 		{
-			spawnPos.y -= static_cast<float>(m_mapData.tileSize);
+			spawnPos.y -= static_cast<float>(m_mapData.tileSize) + 23.0f;
 		}
 		m_player->SetPosition(spawnPos);
 		m_respawnPos = spawnPos;
@@ -2248,7 +2258,7 @@ void PlayScene::AutoSave()
 	{
 		m_saveData.kunaiCount = m_player->GetKunai();
 
-		for (int i = 0; i < 4; ++i)
+		for (int i = 1; i < 4; ++i)
 		{
 			m_saveData.ownJutsu[i] = m_player->GetOwnJutsu(i);
 		}

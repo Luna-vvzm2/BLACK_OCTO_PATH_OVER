@@ -99,6 +99,7 @@ protected:
     AnimationComponent* m_anim;
 
     bool m_dir;
+    float m_changeDirTimer = 0.0f;
     float m_jumpSpeed;
     float m_moveSpeed;
 

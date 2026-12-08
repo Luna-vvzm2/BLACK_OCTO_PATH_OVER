@@ -42,7 +42,7 @@ float AlertGaugeComponent::GetGauge() const
 
 bool AlertGaugeComponent::IsDefenseless() const
 {
-    return m_gauge <= 0.0f;
+    return m_gauge <= -100.0f;
 }
 
 bool AlertGaugeComponent::IsAlert() const

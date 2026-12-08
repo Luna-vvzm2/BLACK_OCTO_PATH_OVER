@@ -2761,7 +2761,7 @@ void PlayerEntity::ChangeState(PlayerState newState)
         m_jutsuInterval[OCTONum] =
             m_jutsuMaxInterval[OCTONum];
 
-        m_anim->Play("OctoAutoEnd");
+        m_anim->Play("wallHold");
         break;
 
 
