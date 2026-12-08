@@ -450,14 +450,15 @@ bool EnemyEntity::IsPlayerInSearchRange() const
         return false;
     }
 
-    Vector2d enemyPos = GetPos();
-    Vector2d playerPos = player->GetPos();
+    return IsPlayerInFacingSight(player->GetPos(), SEARCH_RANGE_X, SEARCH_RANGE_Y, m_dir);
+}
 
-    float distanceX = std::abs(playerPos.x - enemyPos.x);
-    float distanceY = std::abs(playerPos.y - enemyPos.y);
-
-    return distanceX <= SEARCH_RANGE_X &&
-        distanceY <= SEARCH_RANGE_Y;
+bool EnemyEntity::IsPlayerInFacingSight(const Vector2d& target, float halfWidth, float halfHeight, bool faceRight) const
+{
+    const Vector2d center = GetPos();
+    const float forwardOffset = halfWidth * 0.25f * (faceRight ? 1.0f : -1.0f);
+    return std::abs(target.x - (center.x + forwardOffset)) <= halfWidth &&
+        std::abs(target.y - center.y) <= halfHeight;
 }
 
 void EnemyEntity::UpdateAlertGauge(float deltaTime)

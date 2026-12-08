@@ -131,6 +131,7 @@ protected:
     void UpdateAlertGauge(float deltaTime);
 
     virtual bool IsPlayerInSearchRange() const;
+    bool IsPlayerInFacingSight(const Vector2d& target, float halfWidth, float halfHeight, bool faceRight) const;
     virtual void Draw() override;
 
     AlertGaugeComponent* m_alertGauge;
