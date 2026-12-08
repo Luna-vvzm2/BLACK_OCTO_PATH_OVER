@@ -4,12 +4,12 @@
 //	グローバル変数
 namespace {
 	//	ウィンドウのクラス名とタイトル
-	const std::string WinClassName = "SampleGame";
-	const std::string WinGameName = "SHINOBI";
+	const std::string WinClassName = "BlackOctoPathOver";
+	const std::string WinGameName = "BlackOctoPathOver";
 
 	//フォント名
-	const std::string GameFont = "x12y16pxMaruMonica";
-	const std::string DebugFont = "HGSｺﾞｼｯｸE";
+	const std::string GameFont = "Noto Serif JP Black";
+	const std::string DebugFont = "Noto Serif JP Black";
 
 	//	ウィンドウの幅と長さ
 	constexpr UINT WinWidth = 1280;
